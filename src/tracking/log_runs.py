@@ -41,7 +41,8 @@ def log_model_versions() -> None:
             for f in ("config.json", "temperature.json", "labels.json", "model.pt"):
                 mlflow.log_artifact(str(d / f), artifact_path="model")
             # The files are plain artifacts, not an MLflow-format model, so register them by their artifact URI.
-            client.create_model_version(MODEL_NAME, source=f"{run.info.artifact_uri}/model", run_id=run.info.run_id)
+            client.create_model_version(MODEL_NAME, source=f"{run.info.artifact_uri}/model",
+                                        run_id=run.info.run_id)
 
 
 def log_completeness_runs() -> None:
