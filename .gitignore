@@ -16,3 +16,5 @@ data/
 # Local logs and other tools' folders
 *.log
 .gemini/
+mlruns/
+mlflow.db
