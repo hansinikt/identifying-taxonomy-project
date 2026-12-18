@@ -1,0 +1,36 @@
+# One-command launch of the whole application.
+#   docker compose up --build
+# Web app: http://localhost:3000   API: http://localhost:8000/api/health
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      SPECIES_INFO_MODE: ${SPECIES_INFO_MODE:-live_first}
+    volumes:
+      - edna-data:/app/data            # uploaded datasets and run outputs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:8000
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  edna-data:
